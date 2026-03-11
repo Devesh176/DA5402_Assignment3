@@ -1,0 +1,5 @@
+MIN_IMAGES_PER_CLASS = 3
+
+data:
+  raw_data_directory: '/data/raw'
+  
