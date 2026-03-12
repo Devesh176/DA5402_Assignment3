@@ -1,5 +1,16 @@
-MIN_IMAGES_PER_CLASS = 3
+project:
+  name: "Cattle Biometric Using Cattle Muzzle"
+  author: "Pawar Devesh Pramod (ME22B176)"
+  
+params:
+  min_images_per_class: 3
+  min_detection_confidence: 0.07
+  img_size: [224, 224]
+  test_split: 0.10
+  seed: 42
 
 data:
-  raw_data_directory: '/data/raw'
-  
+  raw_dir_path: "data/raw"  # raw data directory path
+  labeled_dir_path: "data/labeled"
+  resized_dir_path: "data/resized_data"
+  splits_dir_path: "data/splits" 
