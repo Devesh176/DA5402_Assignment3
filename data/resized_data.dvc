@@ -1,0 +1,6 @@
+outs:
+- md5: 45084481ea576f8771c89e1ffca96a6c.dir
+  size: 23134452
+  nfiles: 1081
+  hash: md5
+  path: resized_data
