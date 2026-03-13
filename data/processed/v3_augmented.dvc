@@ -1,0 +1,6 @@
+outs:
+- md5: 78256995ee03954d382db1b1e130b833.dir
+  size: 51529275
+  nfiles: 2446
+  hash: md5
+  path: v3_augmented
