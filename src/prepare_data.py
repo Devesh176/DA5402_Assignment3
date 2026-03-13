@@ -128,7 +128,19 @@ for class_dir in valid_classes:
             all_images.append(str(img))
             all_labels.append(class_dir.name)
 
-X_train, X_test, y_train, y_test = train_test_split(all_images, all_labels, test_size=params["test_split"], stratify=all_labels, random_state=params["seed"])
+X_trainval, X_test, y_trainval, y_test = train_test_split(
+    all_images, all_labels,
+    test_size=params["test_split"],        # 0.10
+    stratify=all_labels,
+    random_state=params["seed"]
+)
+
+X_train, X_val, y_train, y_val = train_test_split(
+    X_trainval, y_trainval,
+    test_size=params["val_split"],         # 0.11
+    stratify=y_trainval,
+    random_state=params["seed"]
+)
 
 # Save class names
 class_names = sorted(set(all_labels))
@@ -144,7 +156,8 @@ def save_split(image_paths, labels, split_name):
         shutil.copy(img_path, dest)
 
 save_split(X_train, y_train, "train")
-save_split(X_test,  y_test,  "test")
+save_split(X_val, y_val, "val")      
+save_split(X_test, y_test, "test")
 
 manifest = {
     "train": [{"path": p, "label": l} for p, l in zip(X_train, y_train)],
@@ -157,11 +170,13 @@ with open(Path(data_cfg["splits_dir_path"]) / "manifest.json", "w") as f:
 Path("metrics").mkdir(exist_ok=True)
 stats["train_samples"] = len(X_train)
 stats["test_samples"] = len(X_test)
+stats["val_samples"] = len(X_val)
 stats["num_classes"] = len(class_names)
 
 json.dump(stats, open("metrics/dataset_stats.json", "w"), indent=2)
 logging.info(f"Processing rate: {stats['detected']}/{stats['total']}")
 logging.info(f"Valid classes: {stats['valid_classes']}")
 logging.info(f"Train samples: {stats['train_samples']}")
+logging.info(f"Validation samples: {stats['val_samples']}")
 logging.info(f"Test samples: {stats['test_samples']}")
 logging.info(f"Dropped classes: {[d['class'] for d in stats['dropped_classes']]}")

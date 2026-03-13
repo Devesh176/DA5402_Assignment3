@@ -7,10 +7,52 @@ params:
   min_detection_confidence: 0.07
   img_size: [224, 224]
   test_split: 0.10
+  val_split: 0.11 #11% of 90% train data 
   seed: 42
+
+  # HOG parameters
+  hog_orientations: 9
+  hog_pixels_per_cell: [16, 16]
+  hog_cells_per_block: [2, 2]
+
+  # SIFT + Bag of Words parameters
+  sift_n_clusters: 200        
+  sift_max_keypoints: 500     
+
+  # Augmentation parameters for CNN
+  aug_rotation_degrees: 15
+  aug_brightness: 0.2
+  aug_contrast: 0.2
+  aug_horizontal_flip: true
 
 data:
   raw_dir_path: "data/raw"  # raw data directory path
   labeled_dir_path: "data/labeled"
   resized_dir_path: "data/resized_data"
   splits_dir_path: "data/splits" 
+  features_dir_path: "data/features"
+  augmented_dir_path: "data/processed/v3_augmented"
+
+train_svm:
+  feature: "hog_sift"        # signals concatenated features
+  tfidf_weighting: true
+  C: 10.0
+  kernel: "rbf"
+  gamma: "scale"
+
+train_mlp:
+  feature: "hog_sift"
+  tfidf_weighting: true
+  hidden_layer_sizes: [512, 256, 128]
+  activation: "relu"
+  learning_rate_init: 0.001
+  max_iter: 300
+
+train_cnn:
+  backbone: "efficientnet_b0"
+  epochs: 30
+  batch_size: 32
+  lr: 0.0001
+  freeze_epochs: 10          # freeze backbone for first N epochs, then unfreeze
+  dropout: 0.3
+  patience: 7                # early stopping patience
