@@ -1,13 +1,14 @@
-import yaml, os, cv2, json, shutil, logging
+import yaml, os, cv2, json, shutil, logging, re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from collections import defaultdict
 from sklearn.model_selection import train_test_split
 from dotenv import load_dotenv
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 
-# load config
+#  Load config 
 def load_config(file="config.yaml"):
     try:
         with open(file, "r") as f:
@@ -18,16 +19,16 @@ def load_config(file="config.yaml"):
         logging.error(f"Failed to load config: {e}")
         raise SystemExit(1)
 
-config = load_config()
-params = config["params"]
+config   = load_config()
+params   = config["params"]
 data_cfg = config["data"]
 
-# helper function to parse the xml file further used for cropping
+# XML Parser 
 def parse_voc_xml(xml_path):
     try:
         tree = ET.parse(xml_path)
         root = tree.getroot()
-        obj = root.find("object")
+        obj  = root.find("object")
         if obj is None:
             return None
         bbox = obj.find("bndbox")
@@ -40,13 +41,20 @@ def parse_voc_xml(xml_path):
         logging.warning(f"XML parse error {xml_path}: {e}")
         return None
 
-# Stats tracking 
+# Session ID extractor
+def get_session_id(filename):
+    """Groups _a/_b/_c variants of the same photo session.
+    Ensures no session leaks across train/val/test splits."""
+    stem = Path(filename).stem                  
+    return re.sub(r'_[a-zA-Z]$', '', stem)      
+
+# Stats 
 stats = {"total": 0, "detected": 0, "failed": 0, "failed_files": [], "no_xml": [], "valid_classes": 0, "dropped_classes": []}
 
-exts = (".jpg", ".jpeg", ".png")
+exts= (".jpg", ".jpeg", ".png")
 resized_dir = Path(data_cfg["resized_dir_path"])
 
-# Main Processing Loop 
+# Main Processing  
 for class_dir in sorted(Path(data_cfg["labeled_dir_path"]).iterdir()):
     if not class_dir.is_dir():
         continue
@@ -56,7 +64,6 @@ for class_dir in sorted(Path(data_cfg["labeled_dir_path"]).iterdir()):
             continue
 
         stats["total"] += 1
-
         xml_path = img_path.with_suffix(".xml")
 
         if not xml_path.exists():
@@ -96,8 +103,7 @@ for class_dir in sorted(Path(data_cfg["labeled_dir_path"]).iterdir()):
         cropped = img[ymin:ymax, xmin:xmax]
         resized = cv2.resize(cropped, tuple(params["img_size"]))
 
-        # Save maintaining class structure
-        out_path = resized_dir / class_dir.name / img_path.name
+        out_path = resized_dir / class_dir.name.strip() / img_path.name
         out_path.parent.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(out_path), resized)
         stats["detected"] += 1
@@ -109,6 +115,7 @@ def count_images(directory):
 
 all_class_dirs = [d for d in resized_dir.iterdir() if d.is_dir()]
 
+# Sanity check
 valid_classes = []
 for d in all_class_dirs:
     count = count_images(d)
@@ -116,67 +123,103 @@ for d in all_class_dirs:
         valid_classes.append(d)
     else:
         stats["dropped_classes"].append({"class": d.name, "images": count})
-        logging.warning(f"Dropping class '{d.name}' only {count} images after cropping")
+        logging.warning(f"Dropping class '{d.name}' — only {count} images after cropping")
 
 stats["valid_classes"] = len(valid_classes)
 
-# Stratified Split 
+# Collect all images and labels 
 all_images, all_labels = [], []
 for class_dir in valid_classes:
     for img in sorted(class_dir.iterdir()):
         if img.suffix.lower() in exts:
             all_images.append(str(img))
-            all_labels.append(class_dir.name)
+            all_labels.append(class_dir.name.strip())
 
-X_trainval, X_test, y_trainval, y_test = train_test_split(
-    all_images, all_labels,
-    test_size=params["test_split"],        # 0.10
-    stratify=all_labels,
+# Session-aware splitting 
+sessions = defaultdict(list)
+for img_path, label in zip(all_images, all_labels):
+    session_id = get_session_id(Path(img_path).name)
+    sessions[session_id].append((img_path, label))
+
+session_ids    = list(sessions.keys())
+session_labels = [sessions[s][0][1] for s in session_ids]
+
+logging.info(f"Total unique sessions: {len(session_ids)}")
+
+# Split sessions ,not individual images
+s_trainval, s_test = train_test_split(
+    session_ids,
+    test_size=params["test_split"],
+    stratify=session_labels,
     random_state=params["seed"]
 )
 
-X_train, X_val, y_train, y_val = train_test_split(
-    X_trainval, y_trainval,
-    test_size=params["val_split"],         # 0.11
-    stratify=y_trainval,
+s_train, s_val = train_test_split(
+    s_trainval,
+    test_size=params["val_split"],
+    stratify=[sessions[s][0][1] for s in s_trainval],
     random_state=params["seed"]
 )
 
-# Save class names
+logging.info(f"Sessions — train: {len(s_train)} | val: {len(s_val)} | test: {len(s_test)}")
+
+# Expand sessions back to individual image paths
+def expand_sessions(session_list):
+    images, labels = [], []
+    for s in session_list:
+        for img_path, label in sessions[s]:
+            images.append(img_path)
+            labels.append(label)
+    return images, labels
+
+X_train, y_train = expand_sessions(s_train)
+X_val, y_val = expand_sessions(s_val)
+X_test, y_test  = expand_sessions(s_test)
+
+logging.info(f"Images — train: {len(X_train)} | val: {len(X_val)} | test: {len(X_test)}")
+
+# Save class names 
 class_names = sorted(set(all_labels))
 Path(data_cfg["splits_dir_path"]).mkdir(parents=True, exist_ok=True)
 with open(Path(data_cfg["splits_dir_path"]) / "class_names.txt", "w") as f:
     f.write("\n".join(class_names))
 
-# Copy files into split folders
+# Copy files into split folders 
 def save_split(image_paths, labels, split_name):
     for img_path, label in zip(image_paths, labels):
         dest = Path(data_cfg["splits_dir_path"]) / split_name / label / Path(img_path).name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(img_path, dest)
 
+# Clear old splits first to avoid stale files from previous runs
+splits_dir = Path(data_cfg["splits_dir_path"])
+if splits_dir.exists():
+    shutil.rmtree(splits_dir)
+    logging.info("Cleared old splits directory")
+
 save_split(X_train, y_train, "train")
-save_split(X_val, y_val, "val")      
+save_split(X_val, y_val, "val")
 save_split(X_test, y_test, "test")
 
-manifest = {
-    "train": [{"path": p, "label": l} for p, l in zip(X_train, y_train)],
-    "test": [{"path": p, "label": l} for p, l in zip(X_test,  y_test)]
-}
-with open(Path(data_cfg["splits_dir_path"]) / "manifest.json", "w") as f:
-    json.dump(manifest, f, indent=2)
 
 # Save metrics 
 Path("metrics").mkdir(exist_ok=True)
 stats["train_samples"] = len(X_train)
-stats["test_samples"] = len(X_test)
 stats["val_samples"] = len(X_val)
+stats["test_samples"] = len(X_test)
 stats["num_classes"] = len(class_names)
+stats["total_sessions"] = len(session_ids)
+stats["train_sessions"] = len(s_train)
+stats["val_sessions"] = len(s_val)
+stats["test_sessions"] = len(s_test)
+
 
 json.dump(stats, open("metrics/dataset_stats.json", "w"), indent=2)
-logging.info(f"Processing rate: {stats['detected']}/{stats['total']}")
-logging.info(f"Valid classes: {stats['valid_classes']}")
-logging.info(f"Train samples: {stats['train_samples']}")
-logging.info(f"Validation samples: {stats['val_samples']}")
-logging.info(f"Test samples: {stats['test_samples']}")
-logging.info(f"Dropped classes: {[d['class'] for d in stats['dropped_classes']]}")
+
+# Updated logging
+logging.info(f"Processing rate : {stats['detected']}/{stats['total']}")
+logging.info(f"Valid classes : {stats['valid_classes']}")
+logging.info(f"Train (original) : {stats['train_samples']}")
+logging.info(f"Val samples : {stats['val_samples']}")
+logging.info(f"Test samples : {stats['test_samples']}")
+

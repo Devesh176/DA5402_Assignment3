@@ -1,6 +1,6 @@
 outs:
-- md5: 41629da57b4bb79e713c45cea7ec8f3c.dir
-  size: 29095320
-  nfiles: 1357
+- md5: 75e2a52e1863112648eb9b004befaaad.dir
+  size: 23134452
+  nfiles: 1081
   hash: md5
   path: splits
