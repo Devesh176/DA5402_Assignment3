@@ -146,7 +146,7 @@ session_labels = [sessions[s][0][1] for s in session_ids]
 
 logging.info(f"Total unique sessions: {len(session_ids)}")
 
-# Split sessions ,not individual images
+# Split sessions — not individual images
 s_trainval, s_test = train_test_split(
     session_ids,
     test_size=params["test_split"],
@@ -173,8 +173,8 @@ def expand_sessions(session_list):
     return images, labels
 
 X_train, y_train = expand_sessions(s_train)
-X_val, y_val = expand_sessions(s_val)
-X_test, y_test  = expand_sessions(s_test)
+X_val,   y_val   = expand_sessions(s_val)
+X_test,  y_test  = expand_sessions(s_test)
 
 logging.info(f"Images — train: {len(X_train)} | val: {len(X_val)} | test: {len(X_test)}")
 
@@ -198,9 +198,133 @@ if splits_dir.exists():
     logging.info("Cleared old splits directory")
 
 save_split(X_train, y_train, "train")
-save_split(X_val, y_val, "val")
-save_split(X_test, y_test, "test")
+save_split(X_val,   y_val,   "val")
+save_split(X_test,  y_test,  "test")
 
+# Minority class oversampling — train split only 
+# Assisted by Claude AI
+import random
+import numpy as np
+random.seed(params["seed"])
+np.random.seed(params["seed"])
+
+def augment_image(img):
+    """
+    Targeted augmentation for minority class oversampling.
+    Keeps augmentations conservative — no distortions that
+    alter muzzle texture patterns.
+    """
+    # Random horizontal flip
+    if random.random() > 0.5:
+        img = cv2.flip(img, 1)
+
+    # Small rotation only — muzzle patterns are rotation-sensitive
+    angle = random.uniform(-20, 20)
+    h, w  = img.shape[:2]
+    M     = cv2.getRotationMatrix2D((w/2, h/2), angle, 1.0)
+    img   = cv2.warpAffine(img, M, (w, h),
+                            borderMode=cv2.BORDER_REFLECT)
+
+    # Brightness and contrast jitter
+    alpha = 1.0 + random.uniform(-0.25, 0.25)   # contrast
+    beta  = random.uniform(-30, 30)              # brightness
+    img   = cv2.convertScaleAbs(img, alpha=alpha, beta=beta)
+
+    # Gaussian noise — simulates different camera conditions
+    noise = np.random.normal(0, 8, img.shape).astype(np.int16)
+    img   = np.clip(img.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+
+    return img
+
+def oversample_minority_classes(splits_dir, params, exts):
+    """
+    For each class in train/ with fewer than oversample_threshold images,
+    generate augmented copies until reaching oversample_target.
+    Only operates on train/ — val/ and test/ are never touched.
+    """
+    threshold = params["oversample_threshold"]
+    target    = params["oversample_target"]
+    train_dir = Path(splits_dir) / "train"
+
+    oversample_stats = {}
+
+    for class_dir in sorted(train_dir.iterdir()):
+        if not class_dir.is_dir():
+            continue
+
+        existing = [
+            f for f in class_dir.iterdir()
+            if f.suffix.lower() in exts
+        ]
+        count = len(existing)
+
+        if count >= threshold:
+            continue    # class has enough images — skip
+
+        needed = target - count
+        logging.info(
+            f"Oversampling '{class_dir.name}': "
+            f"{count} → {target} (+{needed} augmented)"
+        )
+
+        generated = 0
+        # Cycle through existing images repeatedly if needed
+        while generated < needed:
+            src_path = existing[generated % len(existing)]
+            img      = cv2.imread(str(src_path))
+
+            if img is None:
+                generated += 1
+                continue
+
+            aug      = augment_image(img)
+            aug_name = f"os_{generated:04d}_{src_path.name}"
+            cv2.imwrite(str(class_dir / aug_name), aug)
+            generated += 1
+
+        oversample_stats[class_dir.name] = {
+            "original" : count,
+            "generated": needed,
+            "total"    : target
+        }
+
+    return oversample_stats
+
+# Run oversampling 
+logging.info("Starting minority class oversampling on train split...")
+oversample_stats = oversample_minority_classes(
+    data_cfg["splits_dir_path"],
+    params,
+    exts
+)
+logging.info(f"Oversampling complete: {len(oversample_stats)} classes augmented")
+
+# Verify final train class distribution 
+train_dir = Path(data_cfg["splits_dir_path"]) / "train"
+final_distribution = {}
+for class_dir in sorted(train_dir.iterdir()):
+    if class_dir.is_dir():
+        count = sum(
+            1 for f in class_dir.iterdir()
+            if f.suffix.lower() in exts
+        )
+        final_distribution[class_dir.name] = count
+
+logging.info("Final train distribution after oversampling:")
+for cls, count in sorted(final_distribution.items(),
+                          key=lambda x: x[1]):
+    marker = " ← oversampled" if cls in oversample_stats else ""
+    logging.info(f"  {cls:<20} {count:>4}{marker}")
+
+
+# Save manifest 
+manifest = {
+    "train": [{"path": p, "label": l} for p, l in zip(X_train, y_train)],
+    "val":   [{"path": p, "label": l} for p, l in zip(X_val,   y_val)],    
+    "test":  [{"path": p, "label": l} for p, l in zip(X_test,  y_test)]
+}
+with open(splits_dir / "manifest.json", "w") as f:
+    json.dump(manifest, f, indent=2)
 
 # Save metrics 
 Path("metrics").mkdir(exist_ok=True)
@@ -212,7 +336,9 @@ stats["total_sessions"] = len(session_ids)
 stats["train_sessions"] = len(s_train)
 stats["val_sessions"] = len(s_val)
 stats["test_sessions"] = len(s_test)
-
+stats["oversample_stats"] = oversample_stats
+stats["final_train_distribution"] = final_distribution
+stats["train_samples_after_os"] = sum(final_distribution.values())
 
 json.dump(stats, open("metrics/dataset_stats.json", "w"), indent=2)
 
@@ -220,6 +346,7 @@ json.dump(stats, open("metrics/dataset_stats.json", "w"), indent=2)
 logging.info(f"Processing rate : {stats['detected']}/{stats['total']}")
 logging.info(f"Valid classes : {stats['valid_classes']}")
 logging.info(f"Train (original) : {stats['train_samples']}")
+logging.info(f"Train (after OS) : {stats['train_samples_after_os']}")
 logging.info(f"Val samples : {stats['val_samples']}")
 logging.info(f"Test samples : {stats['test_samples']}")
-
+logging.info(f"Classes oversampled: {len(oversample_stats)}")
