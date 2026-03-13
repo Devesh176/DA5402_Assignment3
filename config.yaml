@@ -38,5 +38,27 @@ data:
   features_dir_path: "data/features"
   augmented_dir_path: "data/processed/v3_augmented"
 
+train_svm:
+  feature: "hog_sift"      
+  tfidf_weighting: true
+  C: 1.0
+  kernel: "linear"
+  gamma: "scale"
 
+train_mlp:
+  feature: "hog_sift"
+  tfidf_weighting: true
+  hidden_layer_sizes: [512, 256, 128]
+  activation: "relu"
+  learning_rate_init: 0.001
+  max_iter: 300
+
+train_cnn:
+  backbone: "efficientnet_b0"
+  epochs: 30
+  batch_size: 32
+  lr: 0.0001
+  freeze_epochs: 10        
+  dropout: 0.3
+  patience: 7                
 
