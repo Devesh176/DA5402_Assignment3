@@ -60,5 +60,31 @@ train_cnn:
   lr: 0.0001
   freeze_epochs: 10        
   dropout: 0.3
-  patience: 7                
+  patience: 7    
+
+train_yolo:
+  backbone: "yolov8s-cls.pt"   
+  epochs: 60
+  imgsz: 224                # start with 224 — fast iteration
+  batch: 32
+  lr0: 0.001
+  lrf: 0.01               # final lr = lr0 * lrf
+  dropout: 0.3
+  patience: 12                 # early stopping patience
+  workers: 0         # zero workers for cpu
+  device: "cpu"                  
+  name: "yolov8s_cattle"
+  exist_ok: True
+  verbose: True
+  seed: 42
+  hsv_h: 0.0                # no hue shift — skin tone is discriminative
+  hsv_s: 0.0                # no saturation shift
+  hsv_v: 0.2                # small brightness variation only
+  degrees: 15.0               # rotation
+  fliplr: 0.5                # horizontal flip
+  flipud: 0.0                # no vertical flip
+  translate: 0.05
+  scale: 0.1
+  mosaic: 0.0                # disable mosaic — harmful for biometrics
+  mixup: 0.0                # disable mixup — harmful for fine-grained ID         
 
