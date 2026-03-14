@@ -1,13 +1,9 @@
 {
   "total": 1083,
-  "detected": 1080,
-  "failed": 3,
+  "detected": 1070,
+  "failed": 0,
   "failed_files": [],
-  "no_xml": [
-    "data/labeled/Brindavan/Brindawan_60_b.jpeg",
-    "data/labeled/Gir/Gir_10_221_b.jpeg",
-    "data/labeled/Gir/Gir_7_475_(c).jpeg"
-  ],
+  "no_xml": [],
   "valid_classes": 19,
   "dropped_classes": [],
   "train_samples": 823,
