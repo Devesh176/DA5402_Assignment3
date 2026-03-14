@@ -1,0 +1,24 @@
+{
+  "val_macro_f1": 0.2353,
+  "val_weighted_f1": 0.1994,
+  "best_epoch": 25,
+  "config": {
+    "train_dir": "/kaggle/input/datasets/deveshppawar/cnn-model-v3/data/splits/train",
+    "val_dir": "/kaggle/input/datasets/deveshppawar/cnn-model-v3/data/splits/val",
+    "model_out": "/kaggle/working/models/mobilenet_best.pt",
+    "img_size": 224,
+    "batch_size": 16,
+    "seed": 42,
+    "dropout": 0.5,
+    "phase1_epochs": 15,
+    "phase1_lr": 0.001,
+    "phase2_epochs": 35,
+    "phase2_lr_head": 0.0003,
+    "phase2_lr_back": 1e-05,
+    "unfreeze_layers": 5,
+    "weight_decay": 0.001,
+    "patience": 10,
+    "focal_gamma": 2.0,
+    "label_smoothing": 0.1
+  }
+}
