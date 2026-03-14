@@ -1,0 +1,232 @@
+stages:
+
+  prepare:
+    cmd: .venv/bin/python src/prepare_data.py
+    deps:
+      - src/prepare_data.py
+      - data/labeled
+    params:
+      - config.yaml:
+          - params.min_images_per_class
+          - params.img_size
+          - params.test_split
+          - params.val_split
+          - params.seed
+          - params.oversample_threshold
+          - params.oversample_target
+          - data.labeled_dir_path
+          - data.resized_dir_path
+          - data.splits_dir_path
+    outs:
+      - data/resized_data
+      - data/splits
+    metrics:
+      - metrics/dataset_stats.json:
+          cache: false
+
+  transform:
+    cmd: .venv/bin/python src/transform.py
+    deps:
+      - src/transform.py
+      - data/splits
+    params:
+      - config.yaml:
+          - params.seed
+          - params.hog_orientations
+          - params.hog_pixels_per_cell
+          - params.hog_cells_per_block
+          - params.sift_n_clusters
+          - params.sift_max_keypoints
+          - params.aug_rotation_degrees
+          - params.aug_brightness
+          - params.aug_contrast
+          - params.aug_horizontal_flip
+          - data.features_dir_path
+          - data.splits_dir_path
+          - data.augmented_dir_path
+    outs:
+      - data/features
+      - data/processed/v3_augmented
+    metrics:
+      - metrics/transform_stats.json:
+          cache: false
+
+  train_svm:
+    cmd: .venv/bin/python src/train_svm.py
+    deps:
+      - src/train_svm.py
+      - src/features.py
+      - data/features
+    params:
+      - config.yaml:
+          - train_svm.feature
+          - train_svm.tfidf_weighting
+          - train_svm.C
+          - train_svm.kernel
+          - train_svm.gamma
+          - params.pca_components
+          - params.seed
+          - data.features_dir_path
+    outs:
+      - models/svm_model.pkl
+      - models/svm_label_encoder.pkl
+      - data/features/tfidf_transformer.pkl
+    metrics:
+      - metrics/svm_val_metrics.json:
+          cache: false
+
+
+  train_mlp:
+    cmd: .venv/bin/python src/train_mlp.py
+    deps:
+      - src/train_mlp.py
+      - src/features.py
+      - data/features
+      - data/features/tfidf_transformer.pkl
+    params:
+      - config.yaml:
+          - train_mlp.feature
+          - train_mlp.tfidf_weighting
+          - train_mlp.hidden_layer_sizes
+          - train_mlp.activation
+          - train_mlp.learning_rate_init
+          - train_mlp.max_iter
+          - params.seed
+          - data.features_dir_path
+    outs:
+      - models/mlp_model.pkl
+      - models/mlp_label_encoder.pkl
+    metrics:
+      - metrics/mlp_val_metrics.json:
+          cache: false
+
+  train_cnn_svm:
+    cmd: .venv/bin/python src/train_cnn_svm.py
+    deps:
+      - src/train_cnn_svm.py
+      - data/splits
+    params:
+      - config.yaml:
+          - train_cnn_svm.img_size
+          - train_cnn_svm.batch_size
+          - train_cnn_svm.seed
+          - train_cnn_svm.num_workers
+          - train_cnn_svm.pca_dims
+          - train_cnn_svm.svm_C_rbf
+          - train_cnn_svm.svm_gamma
+          - train_cnn_svm.svm_C_lin
+          - data.splits_dir_path
+          - data.models_dir_path
+    outs:
+      - models/cnn_svm.pkl
+    metrics:
+      - metrics/cnn_val_metrics.json:
+          cache: false
+
+ 
+  train_mobilenet:
+    cmd: .venv/bin/python src/train_mobilenet.py
+    deps:
+      - src/train_mobilenet.py
+      - data/splits
+    params:
+      - config.yaml:
+          - train_mobilenet.img_size
+          - train_mobilenet.batch_size
+          - train_mobilenet.seed
+          - train_mobilenet.num_workers
+          - train_mobilenet.dropout
+          - train_mobilenet.phase1_epochs
+          - train_mobilenet.phase1_lr
+          - train_mobilenet.phase2_epochs
+          - train_mobilenet.phase2_lr_head
+          - train_mobilenet.phase2_lr_back
+          - train_mobilenet.unfreeze_layers
+          - train_mobilenet.weight_decay
+          - train_mobilenet.patience
+          - train_mobilenet.focal_gamma
+          - train_mobilenet.label_smoothing
+          - data.splits_dir_path
+          - data.models_dir_path
+    outs:
+      - models/mobilenet_best.pt
+    metrics:
+      - metrics/mobilenet_val_metrics.json:
+          cache: false
+
+  train_yolo:
+    cmd: .venv/bin/python src/train_yolo.py
+    deps:
+      - src/train_yolo.py
+      - data/splits
+    params:
+      - config.yaml:
+          - train_yolo.backbone
+          - train_yolo.epochs
+          - train_yolo.imgsz
+          - train_yolo.batch
+          - train_yolo.lr0
+          - train_yolo.lrf
+          - train_yolo.dropout
+          - train_yolo.patience
+          - train_yolo.workers
+          - train_yolo.device
+          - train_yolo.seed
+          - train_yolo.hsv_h
+          - train_yolo.hsv_s
+          - train_yolo.hsv_v
+          - train_yolo.degrees
+          - train_yolo.fliplr
+          - train_yolo.flipud
+          - train_yolo.translate
+          - train_yolo.scale
+          - train_yolo.mosaic
+          - train_yolo.mixup
+          - data.splits_dir_path
+    outs:
+      - models/yolo_best.pt
+    metrics:
+      - metrics/yolo_val_metrics.json:
+          cache: false
+
+  evaluate:
+    cmd: .venv/bin/python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - src/features.py
+      - models/svm_model.pkl
+      - models/svm_label_encoder.pkl
+      - models/mlp_model.pkl
+      - models/mlp_label_encoder.pkl
+      - models/cnn_svm.pkl
+      - models/mobilenet_best.pt
+      - models/yolo_best.pt
+      - data/features
+      - data/features/tfidf_transformer.pkl
+      - data/splits
+    params:
+      - config.yaml:
+          - params.seed
+          - train_cnn_svm.img_size
+          - train_cnn_svm.batch_size
+          - train_cnn_svm.num_workers
+          - train_mobilenet.batch_size
+          - train_mobilenet.num_workers
+          - train_mobilenet.dropout
+          - train_svm.feature
+          - train_svm.tfidf_weighting
+          - train_mlp.feature
+          - train_mlp.tfidf_weighting
+          - train_yolo.device
+          - data.features_dir_path
+          - data.splits_dir_path
+          - data.models_dir_path
+    metrics:
+      - metrics/test_metrics.json:
+          cache: false
+    plots:
+      - metrics/plots/f1_per_class.json:
+          cache: false
+          x: class
+          y: f1_score
+          title: "Per-Class F1 Score — Test Set (All Models)"
