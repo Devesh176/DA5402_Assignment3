@@ -7,7 +7,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import f1_score
 from features import load_features
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 config = yaml.safe_load(open("config.yaml"))
 params = config["params"]
@@ -54,9 +54,9 @@ train_preds = le.inverse_transform(pipeline.predict(X_train))
 val_preds = le.inverse_transform(pipeline.predict(X_val))
 
 train_acc = np.mean(train_preds == y_train)
-val_f1 = f1_score(y_val, val_preds, average="macro")
-
+val_f1_macro = f1_score(y_val, val_preds, average="macro")
+val_f1_micro = f1_score(y_val, val_preds, average="micro")
 logging.info(f"Train accuracy (sanity check) : {train_acc:.4f}")
-logging.info(f"Validation Macro F1 : {val_f1:.4f}")
+logging.info(f"Validation Macro F1 : {val_f1_macro:.4f}")
 
-json.dump({"val_macro_f1": val_f1, "train_accuracy": train_acc}, open("metrics/mlp_val_metrics.json", "w"), indent=2)
+json.dump({"val_macro_f1": val_f1_macro, "val_micro_f1": val_f1_micro, "train_accuracy": train_acc}, open("metrics/mlp_val_metrics.json", "w"), indent=2)

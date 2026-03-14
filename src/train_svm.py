@@ -8,7 +8,7 @@ from features import load_features
 from sklearn.metrics import f1_score
 from sklearn.decomposition import PCA
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 config = yaml.safe_load(open("config.yaml"))
 params = config["params"]
@@ -55,11 +55,11 @@ X_val, y_val = load_features(features_dir, "val", svm_params)
 y_val_enc = le.transform(y_val)
 # Decode for metrics
 val_preds = le.inverse_transform(pipeline.predict(X_val))
-val_f1  = f1_score(y_val, val_preds, average="macro")
-
+val_f1_macro  = f1_score(y_val, val_preds, average="macro")
+val_f1_micro = f1_score(y_val, val_preds, average="micro")
 
 # val_f1 = f1_score(y_val, pipeline.predict(X_val), average="macro")
 logging.info(f"min_images_per_class: {params["min_images_per_class"]}")
 logging.info(f"SVM Params: {svm_params}")
-logging.info(f"Validation Macro F1: {val_f1:.4f}")
-json.dump({"val_macro_f1": val_f1}, open("metrics/svm_val_metrics.json", "w"))
+logging.info(f"Validation Macro F1: {val_f1_macro:.4f}")
+json.dump({"val_macro_f1": val_f1_macro, "val_micro_f1": val_f1_micro}, open("metrics/svm_val_metrics.json", "w"))

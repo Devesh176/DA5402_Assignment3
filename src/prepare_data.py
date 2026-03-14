@@ -6,7 +6,7 @@ from sklearn.model_selection import train_test_split
 from dotenv import load_dotenv
 
 load_dotenv()
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO,format="%(asctime)s [%(levelname)s] %(message)s")
 
 #  Load config 
 def load_config(file="config.yaml"):
@@ -67,9 +67,6 @@ for class_dir in sorted(Path(data_cfg["labeled_dir_path"]).iterdir()):
         xml_path = img_path.with_suffix(".xml")
 
         if not xml_path.exists():
-            logging.warning(f"No XML for: {img_path.name}")
-            stats["failed"] += 1
-            stats["no_xml"].append(str(img_path))
             continue
 
         bbox = parse_voc_xml(xml_path)

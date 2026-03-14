@@ -5,7 +5,7 @@ import json, logging, yaml
 import numpy as np
 from sklearn.metrics import f1_score as sk_f1
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 with open("config.yaml") as f:
     config = yaml.safe_load(f)
@@ -66,7 +66,7 @@ else:
 
     # Copy best weights to models/ root for DVC tracking
     import shutil
-    trained_best = "runs/classify/models/yolo_runs/yolov8s_cattle/weights/best.pt"
+    trained_best = "runs/classify/models/yolo_runs/yolov8s_cattle/weights/best.pt" # always hardcoded
     shutil.copy(trained_best, BEST_PT)
     model = YOLO(str(BEST_PT))
 
@@ -95,14 +95,17 @@ for class_idx, class_name in yolo_classes.items():
 all_preds  = np.array(all_preds)
 all_labels = np.array(all_labels)
 
-val_f1  = sk_f1(all_labels, all_preds, average="macro", zero_division=0)
+val_f1_macro  = sk_f1(all_labels, all_preds, average="macro", zero_division=0)
+val_f1_micro  = sk_f1(all_labels, all_preds, average="micro", zero_division=0)
 val_acc = float(np.mean(all_preds == all_labels))
 
-logging.info(f"Val Macro F1 : {val_f1:.4f}")
+logging.info(f"Val Macro F1 : {val_f1_macro:.4f}")
+logging.info(f"Val Micro F1 : {val_f1_micro:.4f}")
 logging.info(f"Val Accuracy : {val_acc:.4f}")
 
 metrics = {
-    "macro_f1"   : round(val_f1, 4),
+    "macro_f1"   : round(val_f1_macro, 4),
+    "micro_f1"   : round(val_f1_micro, 4),
     "accuracy"   : round(val_acc, 4),
     "num_classes": NUM_CLASSES,
     "samples"    : int(len(all_labels)),

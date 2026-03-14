@@ -36,6 +36,7 @@ data:
   resized_dir_path: "data/resized_data"
   splits_dir_path: "data/splits" 
   features_dir_path: "data/features"
+  models_dir_path: "models/"
   augmented_dir_path: "data/processed/v3_augmented"
 
 train_svm:
@@ -54,13 +55,14 @@ train_mlp:
   max_iter: 300
 
 train_cnn:
-  backbone: "efficientnet_b0"
-  epochs: 30
+  img_size: 224
   batch_size: 32
-  lr: 0.0001
-  freeze_epochs: 10        
-  dropout: 0.3
-  patience: 7    
+  num_workers: 0
+  seed: 42
+  pca_dims: [64, 128, 256, 512]
+  svm_C_rbf: [1, 10, 50, 100]
+  svm_gamma: [0.001, 0.0001, "scale"]
+  svm_C_lin: [0.01, 0.1, 1, 10]   
 
 train_yolo:
   backbone: "yolov8s-cls.pt"   
@@ -86,5 +88,24 @@ train_yolo:
   translate: 0.05
   scale: 0.1
   mosaic: 0.0                # disable mosaic — harmful for biometrics
-  mixup: 0.0                # disable mixup — harmful for fine-grained ID         
+  mixup: 0.0                # disable mixup — harmful for fine-grained ID       
+
+train_mobilenet:
+  img_size: 224
+  batch_size: 16
+  seed: 42
+  num_workers: 0 # for cpu
+  #phase 1
+  dropout: 0.5
+  phase1_epochs: 15
+  phase1_lr: 1e-3
+  # Phase 2 
+  phase2_epochs: 35
+  phase2_lr_head: 3e-4
+  phase2_lr_back : 1e-5
+  unfreeze_layers: 5
+  weight_decay : 1e-3
+  patience: 10
+  focal_gamma: 2.0
+  label_smoothing: 0.1  
 
