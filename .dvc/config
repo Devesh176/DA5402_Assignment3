@@ -1,4 +1,7 @@
 [core]
-    remote = myremote
+    remote = gdrive
 ['remote "myremote"']
     url = /home/duser/Pictures/dvc_remote_storage/
+['remote "gdrive"']
+    url = gdrive://1omqS-HcTjMK65gHE4Wc8MUBc7e4wt2l2?usp
+    

@@ -11,4 +11,4 @@ data/processed/
 models/
 runs/
 *.pt
-*.pkl
+*.pkl.dvc/config.local
