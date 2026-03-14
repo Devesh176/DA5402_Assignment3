@@ -1,0 +1,11 @@
+{
+  "val_macro_f1": 0.3097,
+  "val_micro_f1": 0.4932,
+  "best_config": {
+    "n_components": "512",
+    "C": "1",
+    "gamma": "0.001",
+    "kernel": "rbf"
+  },
+  "num_classes": 19
+}
