@@ -1,0 +1,8 @@
+{
+    "macro_f1": 0.3002,
+    "accuracy": 0.5455,
+    "num_classes": 19,
+    "samples": 110,
+    "device": "cpu",
+    "weights": "models/yolo_best.pt"
+}
