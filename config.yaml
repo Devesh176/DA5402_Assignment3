@@ -54,7 +54,7 @@ train_mlp:
   learning_rate_init: 0.001
   max_iter: 300
 
-train_cnn:
+train_cnn_svm:
   img_size: 224
   batch_size: 32
   num_workers: 0
