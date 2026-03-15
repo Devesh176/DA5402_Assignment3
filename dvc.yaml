@@ -70,7 +70,7 @@ stages:
     outs:
       - models/svm_model.pkl
       - models/svm_label_encoder.pkl
-      - data/features/tfidf_transformer.pkl
+      # - data/features/tfidf_transformer.pkl
     metrics:
       - metrics/svm_val_metrics.json:
           cache: false
@@ -82,7 +82,7 @@ stages:
       - src/train_mlp.py
       - src/features.py
       - data/features
-      - data/features/tfidf_transformer.pkl
+      # - data/features/tfidf_transformer.pkl
     params:
       - config.yaml:
           - train_mlp.feature
@@ -202,7 +202,7 @@ stages:
       - models/mobilenet_best.pt
       - models/yolo_best.pt
       - data/features
-      - data/features/tfidf_transformer.pkl
+      # - data/features/tfidf_transformer.pkl
       - data/splits
     params:
       - config.yaml:

@@ -68,7 +68,7 @@ hog_val = np.array([extract_hog(img, params) for img in val_images])
 hog_test  = np.array([extract_hog(img, params) for img in test_images])
 
 logging.info(f"HOG feature vector size: {hog_train.shape[1]}")
-
+Path(features_dir).mkdir(exist_ok=True)
 np.save(features_dir / "hog_train.npy", hog_train)
 np.save(features_dir / "hog_val.npy",   hog_val) 
 np.save(features_dir / "hog_test.npy",  hog_test)

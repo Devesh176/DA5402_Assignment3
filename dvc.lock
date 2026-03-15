@@ -1,0 +1,170 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: .venv/bin/python src/prepare_data.py
+    deps:
+    - path: data/labeled
+      hash: md5
+      md5: ef339768e2ac07960837329be5ec6bb4.dir
+      size: 145234773
+      nfiles: 2156
+    - path: src/prepare_data.py
+      hash: md5
+      md5: 0de568fc83a1e4bbc613ed09967f18c0
+      size: 11643
+    params:
+      config.yaml:
+        data.labeled_dir_path: data/labeled
+        data.resized_dir_path: data/resized_data
+        data.splits_dir_path: data/splits
+        params.img_size:
+        - 224
+        - 224
+        params.min_images_per_class: 3
+        params.oversample_target: 25
+        params.oversample_threshold: 25
+        params.seed: 42
+        params.test_split: 0.1
+        params.val_split: 0.15
+    outs:
+    - path: data/resized_data
+      hash: md5
+      md5: 2a6f5bd4727d5f1bf81d8be5414832f2.dir
+      size: 22868743
+      nfiles: 1070
+    - path: data/splits
+      hash: md5
+      md5: 2ce69582f270f669fcce13953c410661.dir
+      size: 27148511
+      nfiles: 1219
+    - path: metrics/dataset_stats.json
+      hash: md5
+      md5: 38e2df999d38ee24816e38c49ea3e20b
+      size: 1706
+  transform:
+    cmd: .venv/bin/python src/transform.py
+    deps:
+    - path: data/splits
+      hash: md5
+      md5: 2ce69582f270f669fcce13953c410661.dir
+      size: 27148511
+      nfiles: 1219
+    - path: src/transform.py
+      hash: md5
+      md5: 6d87a0131510a0da2d1b16f58c64ed9b
+      size: 7375
+    params:
+      config.yaml:
+        data.augmented_dir_path: data/processed/v3_augmented
+        data.features_dir_path: data/features
+        data.splits_dir_path: data/splits
+        params.aug_brightness: 0.2
+        params.aug_contrast: 0.2
+        params.aug_horizontal_flip: true
+        params.aug_rotation_degrees: 15
+        params.hog_cells_per_block:
+        - 2
+        - 2
+        params.hog_orientations: 9
+        params.hog_pixels_per_cell:
+        - 16
+        - 16
+        params.seed: 42
+        params.sift_max_keypoints: 500
+        params.sift_n_clusters: 200
+    outs:
+    - path: data/features
+      hash: md5
+      md5: 21af2f5cebcafbdfcc294760c9d3b404.dir
+      size: 62789466
+      nfiles: 10
+    - path: data/processed/v3_augmented
+      hash: md5
+      md5: 1044467858c251e45b0c1d85dfe2a7de.dir
+      size: 40361979
+      nfiles: 1918
+    - path: metrics/transform_stats.json
+      hash: md5
+      md5: 6e491fbd3f2fae99d80d7a5a5aeed79c
+      size: 180
+  train_svm:
+    cmd: .venv/bin/python src/train_svm.py
+    deps:
+    - path: data/features
+      hash: md5
+      md5: ebf2429d804135b250329c08562a15af.dir
+      size: 62791386
+      nfiles: 11
+    - path: src/features.py
+      hash: md5
+      md5: 3de8f803cdb8c75420e6fcbdb53e56a5
+      size: 1551
+    - path: src/train_svm.py
+      hash: md5
+      md5: 93111d4975a0ff257de4a6acf0c7f56c
+      size: 2315
+    params:
+      config.yaml:
+        data.features_dir_path: data/features
+        params.pca_components: 200
+        params.seed: 42
+        train_svm.C: 1.0
+        train_svm.feature: hog_sift
+        train_svm.gamma: scale
+        train_svm.kernel: linear
+        train_svm.tfidf_weighting: true
+    outs:
+    - path: metrics/svm_val_metrics.json
+      hash: md5
+      md5: cf2960a8bca7a7a16457418197217f6e
+      size: 73
+    - path: models/svm_label_encoder.pkl
+      hash: md5
+      md5: 7eba1a3a90c2866dde6e947d31cd661c
+      size: 1304
+    - path: models/svm_model.pkl
+      hash: md5
+      md5: 876be26fdadd9aac001ccbe9117c5a79
+      size: 11889343
+  train_mlp:
+    cmd: .venv/bin/python src/train_mlp.py
+    deps:
+    - path: data/features
+      hash: md5
+      md5: ebf2429d804135b250329c08562a15af.dir
+      size: 62791386
+      nfiles: 11
+    - path: src/features.py
+      hash: md5
+      md5: 3de8f803cdb8c75420e6fcbdb53e56a5
+      size: 1551
+    - path: src/train_mlp.py
+      hash: md5
+      md5: 57658b0a40db1e375bd1afc02c7d8fa4
+      size: 2243
+    params:
+      config.yaml:
+        data.features_dir_path: data/features
+        params.seed: 42
+        train_mlp.activation: relu
+        train_mlp.feature: hog_sift
+        train_mlp.hidden_layer_sizes:
+        - 512
+        - 256
+        - 128
+        train_mlp.learning_rate_init: 0.001
+        train_mlp.max_iter: 300
+        train_mlp.tfidf_weighting: true
+    outs:
+    - path: metrics/mlp_val_metrics.json
+      hash: md5
+      md5: 5f7ed66495f2c27faf11e5bad151067d
+      size: 120
+    - path: models/mlp_label_encoder.pkl
+      hash: md5
+      md5: 7eba1a3a90c2866dde6e947d31cd661c
+      size: 1304
+    - path: models/mlp_model.pkl
+      hash: md5
+      md5: 271446b7c2d4fe62d7c6cdbd1490cd78
+      size: 81389962

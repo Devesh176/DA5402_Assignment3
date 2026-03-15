@@ -74,7 +74,7 @@ train_yolo:
   dropout: 0.3
   patience: 12                 # early stopping patience
   workers: 0         # zero workers for cpu
-  device: "cpu"                  
+  device: "gpu"                  
   name: "yolov8s_cattle"
   exist_ok: True
   verbose: True
