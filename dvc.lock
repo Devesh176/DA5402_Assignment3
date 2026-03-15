@@ -299,7 +299,7 @@ stages:
       size: 176
     - path: models/yolo_best.pt
       hash: md5
-      md5: bb3acec0f28c3b1321b79bfb21a4cd6f
+      md5: 3c08891897733786db30d3640f1c5205
       size: 10301320
   evaluate:
     cmd: .venv/bin/python src/evaluate.py
@@ -340,7 +340,7 @@ stages:
       size: 11896335
     - path: models/yolo_best.pt
       hash: md5
-      md5: bb3acec0f28c3b1321b79bfb21a4cd6f
+      md5: 3c08891897733786db30d3640f1c5205
       size: 10301320
     - path: src/evaluate.py
       hash: md5
