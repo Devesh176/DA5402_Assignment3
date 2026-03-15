@@ -87,6 +87,7 @@ pip install -r requirements.txt
 
 ```bash
 unzip dvc_remote_storage.zip
+dvc remote modify myremote url “PATH_TO_UNZIPED_DIRECTORY”
 dvc pull
 ```
 
