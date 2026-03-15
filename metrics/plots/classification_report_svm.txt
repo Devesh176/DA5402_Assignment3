@@ -1,0 +1,29 @@
+Test Macro F1    : 0.2181
+Test Micro F1    : 0.3238
+Test Weighted F1 : 0.3049
+
+                precision    recall  f1-score   support
+
+     Brindavan       0.45      0.52      0.48        27
+           Gir       0.41      0.50      0.45        18
+     Gir Cross       0.25      0.50      0.33         2
+            HF       0.00      0.00      0.00         5
+      HF Cross       0.20      0.25      0.22         4
+       Haryana       0.50      0.67      0.57         6
+  Jersey Cross       0.50      0.50      0.50         2
+      Kangeyam       0.00      0.00      0.00         3
+Kangeyam Cross       0.00      0.00      0.00         1
+      Kangreze       0.33      0.11      0.17         9
+Merithan Cross       0.00      0.00      0.00         0
+        Ongloe       0.00      0.00      0.00         1
+  Ongloe Cross       0.00      0.00      0.00         1
+         Rathi       0.00      0.00      0.00         1
+    Red Sindhi       0.25      0.17      0.20        12
+       Sahiwal       0.00      0.00      0.00         9
+  Sindhi Cross       1.00      1.00      1.00         1
+    Tharparkar       0.00      0.00      0.00         3
+        Vechur       0.00      0.00      0.00         0
+
+      accuracy                           0.32       105
+     macro avg       0.20      0.22      0.21       105
+  weighted avg       0.30      0.32      0.30       105

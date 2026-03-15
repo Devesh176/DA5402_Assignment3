@@ -12,7 +12,7 @@ with open("config.yaml") as f:
 
 params      = config["params"]
 yolo_params = config["train_yolo"]
-
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 OUTPUT_DIR  = Path("models")
 SPLITS_DIR  = Path(config["data"]["splits_dir_path"])
 METRICS_DIR = Path("metrics")
@@ -43,7 +43,7 @@ else:
         dropout     = yolo_params["dropout"],
         patience    = yolo_params["patience"],
         workers     = yolo_params["workers"],               # 0 workers on CPU
-        device      = yolo_params["device"],
+        device      = DEVICE,
         project     = str(OUTPUT_DIR / "yolo_runs"),
         name        = yolo_params["name"],
         exist_ok    = yolo_params["exist_ok"],

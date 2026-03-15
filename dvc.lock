@@ -34,8 +34,8 @@ stages:
       nfiles: 1070
     - path: data/splits
       hash: md5
-      md5: 2ce69582f270f669fcce13953c410661.dir
-      size: 27148511
+      md5: 8f71e585839c0a820c06872545e89521.dir
+      size: 27145031
       nfiles: 1219
     - path: metrics/dataset_stats.json
       hash: md5
@@ -46,8 +46,8 @@ stages:
     deps:
     - path: data/splits
       hash: md5
-      md5: 2ce69582f270f669fcce13953c410661.dir
-      size: 27148511
+      md5: 8f71e585839c0a820c06872545e89521.dir
+      size: 27145031
       nfiles: 1219
     - path: src/transform.py
       hash: md5
@@ -75,13 +75,13 @@ stages:
     outs:
     - path: data/features
       hash: md5
-      md5: 21af2f5cebcafbdfcc294760c9d3b404.dir
-      size: 62789466
+      md5: 10f44a7fe2c4c41660ab413138fd4486.dir
+      size: 62785877
       nfiles: 10
     - path: data/processed/v3_augmented
       hash: md5
-      md5: 1044467858c251e45b0c1d85dfe2a7de.dir
-      size: 40361979
+      md5: 23d4d2ef077312795906f1462d9b7e22.dir
+      size: 40361532
       nfiles: 1918
     - path: metrics/transform_stats.json
       hash: md5
@@ -92,8 +92,8 @@ stages:
     deps:
     - path: data/features
       hash: md5
-      md5: ebf2429d804135b250329c08562a15af.dir
-      size: 62791386
+      md5: ab0be614bd2deec91e0ab286a673abad.dir
+      size: 62787797
       nfiles: 11
     - path: src/features.py
       hash: md5
@@ -116,23 +116,23 @@ stages:
     outs:
     - path: metrics/svm_val_metrics.json
       hash: md5
-      md5: cf2960a8bca7a7a16457418197217f6e
-      size: 73
+      md5: 570de83e74a680ed3be74f50019d2d2e
+      size: 72
     - path: models/svm_label_encoder.pkl
       hash: md5
       md5: 7eba1a3a90c2866dde6e947d31cd661c
       size: 1304
     - path: models/svm_model.pkl
       hash: md5
-      md5: 876be26fdadd9aac001ccbe9117c5a79
-      size: 11889343
+      md5: 7683283397eab06916bf683a02994156
+      size: 11896335
   train_mlp:
     cmd: .venv/bin/python src/train_mlp.py
     deps:
     - path: data/features
       hash: md5
-      md5: ebf2429d804135b250329c08562a15af.dir
-      size: 62791386
+      md5: ab0be614bd2deec91e0ab286a673abad.dir
+      size: 62787797
       nfiles: 11
     - path: src/features.py
       hash: md5
@@ -158,13 +158,221 @@ stages:
     outs:
     - path: metrics/mlp_val_metrics.json
       hash: md5
-      md5: 5f7ed66495f2c27faf11e5bad151067d
-      size: 120
+      md5: 476d210b2c15902b752f36ddcaba9c0a
+      size: 119
     - path: models/mlp_label_encoder.pkl
       hash: md5
       md5: 7eba1a3a90c2866dde6e947d31cd661c
       size: 1304
     - path: models/mlp_model.pkl
       hash: md5
-      md5: 271446b7c2d4fe62d7c6cdbd1490cd78
+      md5: 7e8ec5c7904f0ab7ba26224e5891df05
       size: 81389962
+  train_cnn_svm:
+    cmd: .venv/bin/python src/train_cnn_svm.py
+    deps:
+    - path: data/splits
+      hash: md5
+      md5: 8f71e585839c0a820c06872545e89521.dir
+      size: 27145031
+      nfiles: 1219
+    - path: src/train_cnn_svm.py
+      hash: md5
+      md5: 2bf7c229ec0c9ceb27e4acf0a7da5fe8
+      size: 10030
+    params:
+      config.yaml:
+        data.models_dir_path: models/
+        data.splits_dir_path: data/splits
+        train_cnn_svm.batch_size: 32
+        train_cnn_svm.img_size: 224
+        train_cnn_svm.num_workers: 0
+        train_cnn_svm.pca_dims:
+        - 64
+        - 128
+        - 256
+        - 512
+        train_cnn_svm.seed: 42
+        train_cnn_svm.svm_C_lin:
+        - 0.01
+        - 0.1
+        - 1
+        - 10
+        train_cnn_svm.svm_C_rbf:
+        - 1
+        - 10
+        - 50
+        - 100
+        train_cnn_svm.svm_gamma:
+        - 0.001
+        - 0.0001
+        - scale
+    outs:
+    - path: metrics/cnn_val_metrics.json
+      hash: md5
+      md5: e68395ad6ca52fcd6b65f90f07a6e1c5
+      size: 185
+    - path: models/cnn_svm.pkl
+      hash: md5
+      md5: 3dee6cf63add4ff0c624e2a5e5e9b89f
+      size: 1960964
+  train_mobilenet:
+    cmd: .venv/bin/python src/train_mobilenet.py
+    deps:
+    - path: data/splits
+      hash: md5
+      md5: 8f71e585839c0a820c06872545e89521.dir
+      size: 27145031
+      nfiles: 1219
+    - path: src/train_mobilenet.py
+      hash: md5
+      md5: 47c0d83c261a80504dd185de844041ae
+      size: 12547
+    params:
+      config.yaml:
+        data.models_dir_path: models/
+        data.splits_dir_path: data/splits
+        train_mobilenet.batch_size: 16
+        train_mobilenet.dropout: 0.5
+        train_mobilenet.focal_gamma: 2.0
+        train_mobilenet.img_size: 224
+        train_mobilenet.label_smoothing: 0.1
+        train_mobilenet.num_workers: 0
+        train_mobilenet.patience: 10
+        train_mobilenet.phase1_epochs: 15
+        train_mobilenet.phase1_lr: 0.001
+        train_mobilenet.phase2_epochs: 35
+        train_mobilenet.phase2_lr_back: 1e-05
+        train_mobilenet.phase2_lr_head: 0.0003
+        train_mobilenet.seed: 42
+        train_mobilenet.unfreeze_layers: 5
+        train_mobilenet.weight_decay: 0.001
+    outs:
+    - path: metrics/mobilenet_val_metrics.json
+      hash: md5
+      md5: b4a2dba78a9c29242415f354e02da360
+      size: 453
+    - path: models/mobilenet_best.pt
+      hash: md5
+      md5: fdc45ff22c2eede2139d2df50032e2e4
+      size: 11816558
+  train_yolo:
+    cmd: .venv/bin/python src/train_yolo.py
+    deps:
+    - path: data/splits
+      hash: md5
+      md5: 79d0ee6e7cd0f86187f05bc6849b175d.dir
+      size: 27259715
+      nfiles: 1221
+    - path: src/train_yolo.py
+      hash: md5
+      md5: eb64f3f5a09565d50fd24894ab8688e0
+      size: 4358
+    params:
+      config.yaml:
+        data.splits_dir_path: data/splits
+        train_yolo.backbone: yolov8s-cls.pt
+        train_yolo.batch: 32
+        train_yolo.degrees: 15.0
+        train_yolo.device: gpu
+        train_yolo.dropout: 0.3
+        train_yolo.epochs: 60
+        train_yolo.fliplr: 0.5
+        train_yolo.flipud: 0.0
+        train_yolo.hsv_h: 0.0
+        train_yolo.hsv_s: 0.0
+        train_yolo.hsv_v: 0.2
+        train_yolo.imgsz: 224
+        train_yolo.lr0: 0.001
+        train_yolo.lrf: 0.01
+        train_yolo.mixup: 0.0
+        train_yolo.mosaic: 0.0
+        train_yolo.patience: 12
+        train_yolo.scale: 0.1
+        train_yolo.seed: 42
+        train_yolo.translate: 0.05
+        train_yolo.workers: 0
+    outs:
+    - path: metrics/yolo_val_metrics.json
+      hash: md5
+      md5: cf3a59485954e790514cdb7312957ff9
+      size: 176
+    - path: models/yolo_best.pt
+      hash: md5
+      md5: bb3acec0f28c3b1321b79bfb21a4cd6f
+      size: 10301320
+  evaluate:
+    cmd: .venv/bin/python src/evaluate.py
+    deps:
+    - path: data/features
+      hash: md5
+      md5: ab0be614bd2deec91e0ab286a673abad.dir
+      size: 62787797
+      nfiles: 11
+    - path: data/splits
+      hash: md5
+      md5: 79d0ee6e7cd0f86187f05bc6849b175d.dir
+      size: 27259715
+      nfiles: 1221
+    - path: models/cnn_svm.pkl
+      hash: md5
+      md5: 3dee6cf63add4ff0c624e2a5e5e9b89f
+      size: 1960964
+    - path: models/mlp_label_encoder.pkl
+      hash: md5
+      md5: 7eba1a3a90c2866dde6e947d31cd661c
+      size: 1304
+    - path: models/mlp_model.pkl
+      hash: md5
+      md5: 7e8ec5c7904f0ab7ba26224e5891df05
+      size: 81389962
+    - path: models/mobilenet_best.pt
+      hash: md5
+      md5: fdc45ff22c2eede2139d2df50032e2e4
+      size: 11816558
+    - path: models/svm_label_encoder.pkl
+      hash: md5
+      md5: 7eba1a3a90c2866dde6e947d31cd661c
+      size: 1304
+    - path: models/svm_model.pkl
+      hash: md5
+      md5: 7683283397eab06916bf683a02994156
+      size: 11896335
+    - path: models/yolo_best.pt
+      hash: md5
+      md5: bb3acec0f28c3b1321b79bfb21a4cd6f
+      size: 10301320
+    - path: src/evaluate.py
+      hash: md5
+      md5: d14426805765c60a86a53c0f76da9786
+      size: 21162
+    - path: src/features.py
+      hash: md5
+      md5: 3de8f803cdb8c75420e6fcbdb53e56a5
+      size: 1551
+    params:
+      config.yaml:
+        data.features_dir_path: data/features
+        data.models_dir_path: models/
+        data.splits_dir_path: data/splits
+        params.seed: 42
+        train_cnn_svm.batch_size: 32
+        train_cnn_svm.img_size: 224
+        train_cnn_svm.num_workers: 0
+        train_mlp.feature: hog_sift
+        train_mlp.tfidf_weighting: true
+        train_mobilenet.batch_size: 16
+        train_mobilenet.dropout: 0.5
+        train_mobilenet.num_workers: 0
+        train_svm.feature: hog_sift
+        train_svm.tfidf_weighting: true
+        train_yolo.device: gpu
+    outs:
+    - path: metrics/plots/f1_per_class.json
+      hash: md5
+      md5: 05d1debf42bf1c09cde0e5189929e18e
+      size: 7070
+    - path: metrics/test_metrics.json
+      hash: md5
+      md5: 8bc9337ae044b87e360e019f6ecc8b09
+      size: 3260

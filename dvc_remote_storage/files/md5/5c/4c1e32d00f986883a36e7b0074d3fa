@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<annotation>
+	<folder>Gir</folder>
+	<filename>Gir_20_430_b.jpeg</filename>
+	<path>/home/duser/Documents/DA5402/Assignment3/cattle_biometric_project/data/labeled/Gir/Gir_20_430_b.jpeg</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>720</width>
+		<height>1280</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>Gir</name>
+		<pose>Unspecified</pose>
+		<truncated>0</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>131</xmin>
+			<ymin>503</ymin>
+			<xmax>453</xmax>
+			<ymax>785</ymax>
+		</bndbox>
+	</object>
+</annotation>

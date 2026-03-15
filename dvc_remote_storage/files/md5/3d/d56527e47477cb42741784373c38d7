@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<annotation>
+	<folder>Sahiwal</folder>
+	<filename>Sahiwal_30_480_b.jpeg</filename>
+	<path>/home/duser/Documents/DA5402/Assignment3/cattle_biometric_project/data/labeled/Sahiwal/Sahiwal_30_480_b.jpeg</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>720</width>
+		<height>1280</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>Sahiwal</name>
+		<pose>Unspecified</pose>
+		<truncated>0</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>324</xmin>
+			<ymin>457</ymin>
+			<xmax>515</xmax>
+			<ymax>648</ymax>
+		</bndbox>
+	</object>
+</annotation>

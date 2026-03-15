@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<annotation>
+	<folder>Haryana </folder>
+	<filename>Haryana_5_c.jpeg</filename>
+	<path>/home/duser/Documents/DA5402/Assignment3/cattle_biometric_project/data/labeled/Haryana /Haryana_5_c.jpeg</path>
+	<source>
+		<database>Unknown</database>
+	</source>
+	<size>
+		<width>899</width>
+		<height>1599</height>
+		<depth>3</depth>
+	</size>
+	<segmented>0</segmented>
+	<object>
+		<name>Haryana</name>
+		<pose>Unspecified</pose>
+		<truncated>1</truncated>
+		<difficult>0</difficult>
+		<bndbox>
+			<xmin>1</xmin>
+			<ymin>408</ymin>
+			<xmax>500</xmax>
+			<ymax>962</ymax>
+		</bndbox>
+	</object>
+</annotation>

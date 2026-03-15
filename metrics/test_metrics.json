@@ -1,0 +1,133 @@
+{
+  "best_model": "YOLO",
+  "best_test_macro_f1": 0.3048,
+  "models": {
+    "SVM": {
+      "test_macro_f1": 0.2181,
+      "test_micro_f1": 0.3238,
+      "test_weighted_f1": 0.3049,
+      "per_class_f1": {
+        "Brindavan": 0.4828,
+        "Gir": 0.45,
+        "Gir Cross": 0.3333,
+        "HF": 0.0,
+        "HF Cross": 0.2222,
+        "Haryana": 0.5714,
+        "Jersey Cross": 0.5,
+        "Kangeyam": 0.0,
+        "Kangeyam Cross": 0.0,
+        "Kangreze": 0.1667,
+        "Merithan Cross": 0.0,
+        "Ongloe": 0.0,
+        "Ongloe Cross": 0.0,
+        "Rathi": 0.0,
+        "Red Sindhi": 0.2,
+        "Sahiwal": 0.0,
+        "Sindhi Cross": 1.0,
+        "Tharparkar": 0.0,
+        "Vechur": 0.0
+      }
+    },
+    "MLP": {
+      "test_macro_f1": 0.1006,
+      "test_micro_f1": 0.2857,
+      "test_weighted_f1": 0.254,
+      "per_class_f1": {
+        "Brindavan": 0.5758,
+        "Gir": 0.3077,
+        "Gir Cross": 0.0,
+        "HF": 0.0,
+        "HF Cross": 0.0,
+        "Haryana": 0.3636,
+        "Jersey Cross": 0.2857,
+        "Kangeyam": 0.0,
+        "Kangeyam Cross": 0.0,
+        "Kangreze": 0.1667,
+        "Merithan Cross": 0.0,
+        "Ongloe": 0.0,
+        "Ongloe Cross": 0.0,
+        "Rathi": 0.0,
+        "Red Sindhi": 0.1111,
+        "Sahiwal": 0.0,
+        "Sindhi Cross": 0.0,
+        "Tharparkar": 0.0,
+        "Vechur": 0.0
+      }
+    },
+    "CNN+SVM": {
+      "test_macro_f1": 0.2881,
+      "test_micro_f1": 0.4857,
+      "test_weighted_f1": 0.463,
+      "per_class_f1": {
+        "Brindavan": 0.7018,
+        "Gir": 0.7222,
+        "Gir Cross": 0.5,
+        "HF": 0.0,
+        "HF Cross": 0.4286,
+        "Haryana": 0.6667,
+        "Jersey Cross": 0.6667,
+        "Kangeyam": 0.5,
+        "Kangeyam Cross": 0.0,
+        "Kangreze": 0.2105,
+        "Ongloe": 0.0,
+        "Ongloe Cross": 0.0,
+        "Rathi": 0.0,
+        "Red Sindhi": 0.2353,
+        "Sahiwal": 0.2667,
+        "Sindhi Cross": 0.0,
+        "Tharparkar": 0.0
+      }
+    },
+    "MobileNet": {
+      "test_macro_f1": 0.169,
+      "test_micro_f1": 0.2,
+      "test_weighted_f1": 0.1576,
+      "per_class_f1": {
+        "Brindavan": 0.0714,
+        "Gir": 0.4516,
+        "Gir Cross": 0.3077,
+        "HF": 0.0,
+        "HF Cross": 0.4444,
+        "Haryana": 0.2667,
+        "Jersey Cross": 1.0,
+        "Kangeyam": 0.0,
+        "Kangeyam Cross": 0.5,
+        "Kangreze": 0.0,
+        "Ongloe": 0.0,
+        "Ongloe Cross": 0.0,
+        "Rathi": 0.0,
+        "Red Sindhi": 0.0,
+        "Sahiwal": 0.0,
+        "Sindhi Cross": 0.0,
+        "Tharparkar": 0.0,
+        "Vechur": 0.0
+      },
+      "val_macro_f1": 0.238
+    },
+    "YOLO": {
+      "test_macro_f1": 0.3048,
+      "test_micro_f1": 0.5429,
+      "test_weighted_f1": 0.5168,
+      "per_class_f1": {
+        "Brindavan": 0.6897,
+        "Gir": 0.8293,
+        "Gir Cross": 0.5714,
+        "HF": 0.3333,
+        "HF Cross": 0.3333,
+        "Haryana": 0.6667,
+        "Jersey Cross": 0.6667,
+        "Kangeyam": 0.3333,
+        "Kangeyam Cross": 0.0,
+        "Kangreze": 0.5333,
+        "Ongloe": 0.0,
+        "Ongloe Cross": 0.0,
+        "Rathi": 0.0,
+        "Red Sindhi": 0.2222,
+        "Sahiwal": 0.3077,
+        "Sindhi Cross": 0.0,
+        "Tharparkar": 0.0,
+        "Vechur": 0.0
+      }
+    }
+  }
+}

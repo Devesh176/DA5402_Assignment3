@@ -1,4 +1,4 @@
 [core]
     remote = myremote
 ['remote "myremote"']
-    url = /home/duser/Videos/dvc_remote_storage/
+    url = /home/ojas/Documents/devesh/cattle-biometric-dvc/dvc_remote_storage

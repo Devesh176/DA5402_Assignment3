@@ -210,7 +210,7 @@ freeze_backbone(model)
 
 opt1 = optim.AdamW(
     filter(lambda p: p.requires_grad, model.parameters()),
-    lr=mobile_net_params["phase1_lr"], weight_decay=mobile_net_params["weight_decay"]
+    lr=float(mobile_net_params["phase1_lr"]), weight_decay=float(mobile_net_params["weight_decay"])
 )
 sch1 = optim.lr_scheduler.CosineAnnealingLR(
     opt1, T_max=mobile_net_params["phase1_epochs"], eta_min=1e-6
@@ -265,10 +265,10 @@ unfreeze_last_n(model, mobile_net_params["unfreeze_layers"])
 
 opt2 = optim.AdamW([
     {"params": [p for p in model.features.parameters() if p.requires_grad],
-     "lr": mobile_net_params["phase2_lr_back"]},
+     "lr": float(mobile_net_params["phase2_lr_back"])},
     {"params": model.classifier.parameters(),
-     "lr": mobile_net_params["phase2_lr_head"]},
-], weight_decay=mobile_net_params["weight_decay"])
+     "lr": float(mobile_net_params["phase2_lr_head"])},
+], weight_decay=float(mobile_net_params["weight_decay"]))
 sch2 = optim.lr_scheduler.CosineAnnealingLR(
     opt2, T_max=mobile_net_params["phase2_epochs"], eta_min=1e-7
 )

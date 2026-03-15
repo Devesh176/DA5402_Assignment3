@@ -1,0 +1,457 @@
+[
+  {
+    "class": "Brindavan",
+    "model": "SVM",
+    "f1_score": 0.4828
+  },
+  {
+    "class": "Gir",
+    "model": "SVM",
+    "f1_score": 0.45
+  },
+  {
+    "class": "Gir Cross",
+    "model": "SVM",
+    "f1_score": 0.3333
+  },
+  {
+    "class": "HF",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "HF Cross",
+    "model": "SVM",
+    "f1_score": 0.2222
+  },
+  {
+    "class": "Haryana",
+    "model": "SVM",
+    "f1_score": 0.5714
+  },
+  {
+    "class": "Jersey Cross",
+    "model": "SVM",
+    "f1_score": 0.5
+  },
+  {
+    "class": "Kangeyam",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Kangeyam Cross",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Kangreze",
+    "model": "SVM",
+    "f1_score": 0.1667
+  },
+  {
+    "class": "Merithan Cross",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe Cross",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Rathi",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Red Sindhi",
+    "model": "SVM",
+    "f1_score": 0.2
+  },
+  {
+    "class": "Sahiwal",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Sindhi Cross",
+    "model": "SVM",
+    "f1_score": 1.0
+  },
+  {
+    "class": "Tharparkar",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Vechur",
+    "model": "SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Brindavan",
+    "model": "MLP",
+    "f1_score": 0.5758
+  },
+  {
+    "class": "Gir",
+    "model": "MLP",
+    "f1_score": 0.3077
+  },
+  {
+    "class": "Gir Cross",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "HF",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "HF Cross",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Haryana",
+    "model": "MLP",
+    "f1_score": 0.3636
+  },
+  {
+    "class": "Jersey Cross",
+    "model": "MLP",
+    "f1_score": 0.2857
+  },
+  {
+    "class": "Kangeyam",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Kangeyam Cross",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Kangreze",
+    "model": "MLP",
+    "f1_score": 0.1667
+  },
+  {
+    "class": "Merithan Cross",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe Cross",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Rathi",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Red Sindhi",
+    "model": "MLP",
+    "f1_score": 0.1111
+  },
+  {
+    "class": "Sahiwal",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Sindhi Cross",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Tharparkar",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Vechur",
+    "model": "MLP",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Brindavan",
+    "model": "CNN+SVM",
+    "f1_score": 0.7018
+  },
+  {
+    "class": "Gir",
+    "model": "CNN+SVM",
+    "f1_score": 0.7222
+  },
+  {
+    "class": "Gir Cross",
+    "model": "CNN+SVM",
+    "f1_score": 0.5
+  },
+  {
+    "class": "HF",
+    "model": "CNN+SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "HF Cross",
+    "model": "CNN+SVM",
+    "f1_score": 0.4286
+  },
+  {
+    "class": "Haryana",
+    "model": "CNN+SVM",
+    "f1_score": 0.6667
+  },
+  {
+    "class": "Jersey Cross",
+    "model": "CNN+SVM",
+    "f1_score": 0.6667
+  },
+  {
+    "class": "Kangeyam",
+    "model": "CNN+SVM",
+    "f1_score": 0.5
+  },
+  {
+    "class": "Kangeyam Cross",
+    "model": "CNN+SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Kangreze",
+    "model": "CNN+SVM",
+    "f1_score": 0.2105
+  },
+  {
+    "class": "Ongloe",
+    "model": "CNN+SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe Cross",
+    "model": "CNN+SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Rathi",
+    "model": "CNN+SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Red Sindhi",
+    "model": "CNN+SVM",
+    "f1_score": 0.2353
+  },
+  {
+    "class": "Sahiwal",
+    "model": "CNN+SVM",
+    "f1_score": 0.2667
+  },
+  {
+    "class": "Sindhi Cross",
+    "model": "CNN+SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Tharparkar",
+    "model": "CNN+SVM",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Brindavan",
+    "model": "MobileNet",
+    "f1_score": 0.0714
+  },
+  {
+    "class": "Gir",
+    "model": "MobileNet",
+    "f1_score": 0.4516
+  },
+  {
+    "class": "Gir Cross",
+    "model": "MobileNet",
+    "f1_score": 0.3077
+  },
+  {
+    "class": "HF",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "HF Cross",
+    "model": "MobileNet",
+    "f1_score": 0.4444
+  },
+  {
+    "class": "Haryana",
+    "model": "MobileNet",
+    "f1_score": 0.2667
+  },
+  {
+    "class": "Jersey Cross",
+    "model": "MobileNet",
+    "f1_score": 1.0
+  },
+  {
+    "class": "Kangeyam",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Kangeyam Cross",
+    "model": "MobileNet",
+    "f1_score": 0.5
+  },
+  {
+    "class": "Kangreze",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe Cross",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Rathi",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Red Sindhi",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Sahiwal",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Sindhi Cross",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Tharparkar",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Vechur",
+    "model": "MobileNet",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Brindavan",
+    "model": "YOLO",
+    "f1_score": 0.6897
+  },
+  {
+    "class": "Gir",
+    "model": "YOLO",
+    "f1_score": 0.8293
+  },
+  {
+    "class": "Gir Cross",
+    "model": "YOLO",
+    "f1_score": 0.5714
+  },
+  {
+    "class": "HF",
+    "model": "YOLO",
+    "f1_score": 0.3333
+  },
+  {
+    "class": "HF Cross",
+    "model": "YOLO",
+    "f1_score": 0.3333
+  },
+  {
+    "class": "Haryana",
+    "model": "YOLO",
+    "f1_score": 0.6667
+  },
+  {
+    "class": "Jersey Cross",
+    "model": "YOLO",
+    "f1_score": 0.6667
+  },
+  {
+    "class": "Kangeyam",
+    "model": "YOLO",
+    "f1_score": 0.3333
+  },
+  {
+    "class": "Kangeyam Cross",
+    "model": "YOLO",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Kangreze",
+    "model": "YOLO",
+    "f1_score": 0.5333
+  },
+  {
+    "class": "Ongloe",
+    "model": "YOLO",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Ongloe Cross",
+    "model": "YOLO",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Rathi",
+    "model": "YOLO",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Red Sindhi",
+    "model": "YOLO",
+    "f1_score": 0.2222
+  },
+  {
+    "class": "Sahiwal",
+    "model": "YOLO",
+    "f1_score": 0.3077
+  },
+  {
+    "class": "Sindhi Cross",
+    "model": "YOLO",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Tharparkar",
+    "model": "YOLO",
+    "f1_score": 0.0
+  },
+  {
+    "class": "Vechur",
+    "model": "YOLO",
+    "f1_score": 0.0
+  }
+]

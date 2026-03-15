@@ -259,6 +259,12 @@ def evaluate_cnn_svm(class_to_idx, idx_to_class, num_classes):
     artifact = pickle.load(open(model_path, "rb"))
     svm, scaler, pca = artifact["model"], artifact["scaler"], artifact["pca"]
 
+    # ── Use the class map saved in the model, not from test folder ──
+    # The test folder may be missing classes the model was trained on,
+    # causing KeyError when mapping prediction indices to names.
+    model_class_to_idx = artifact["class_to_idx"]   # {class_name: int}
+    model_idx_to_class = artifact["idx_to_class"]    # {int: class_name}
+
     extractor = IntermediateExtractor(layer_idx=14).to(DEVICE).eval()
     for p in extractor.parameters():
         p.requires_grad = False
@@ -272,20 +278,23 @@ def evaluate_cnn_svm(class_to_idx, idx_to_class, num_classes):
     with torch.no_grad():
         for imgs, lbls in loader:
             feats.append(extractor(imgs.to(DEVICE)).cpu().numpy())
-            y_test.extend([class_to_idx[ds.classes[l]] for l in lbls.numpy()])
+            for l in lbls.numpy():
+                cls_name = ds.classes[l]
+                if cls_name in model_class_to_idx:
+                    y_test.append(model_class_to_idx[cls_name])
 
-    X = np.vstack(feats)
+    X     = np.vstack(feats)
     y_test = np.array(y_test)
     X_sc  = scaler.transform(X)
     X_pca = pca.transform(X_sc) if pca is not None else X_sc
     preds = svm.predict(X_pca)
 
     present_labels = sorted(set(y_test.tolist()) | set(preds.tolist()))
-    present_names  = [idx_to_class[i] for i in present_labels]
+    present_names  = [model_idx_to_class[i] for i in present_labels]
     m = compute_metrics(y_test, preds, present_labels, present_names)
 
-    log.info(f"Macro F1 : {m['macro_f1']:.4f}")
-    log.info(f"Micro F1 : {m['micro_f1']:.4f}")
+    log.info(f"Macro F1    : {m['macro_f1']:.4f}")
+    log.info(f"Micro F1    : {m['micro_f1']:.4f}")
     log.info(f"Weighted F1 : {m['weighted_f1']:.4f}")
     log.info(f"\n{m['report']}")
 
@@ -309,12 +318,18 @@ def evaluate_mobilenet(class_to_idx, idx_to_class, num_classes):
     log.info("Evaluating MobileNetV2 fine-tuned")
 
     ckpt = torch.load(model_path, map_location=DEVICE)
-    model = build_mobilenet_head(num_classes, mob_param.get("dropout", 0.5))
+
+    # ── Use the class map saved in the checkpoint ──
+    model_class_to_idx = ckpt["class_to_idx"]   # {class_name: int}
+    model_idx_to_class = ckpt["idx_to_class"]    # {int: class_name}
+    model_num_classes  = ckpt["num_classes"]
+
+    model = build_mobilenet_head(model_num_classes, mob_param.get("dropout", 0.5))
     model.load_state_dict(ckpt["model_state_dict"])
     model = model.to(DEVICE).eval()
     log.info(f"Checkpoint epoch {ckpt['epoch']} | val F1={ckpt['val_f1']:.4f}")
 
-    ds  = datasets.ImageFolder(str(TEST_DIR), transform=eval_transform)
+    ds = datasets.ImageFolder(str(TEST_DIR), transform=eval_transform)
     loader = DataLoader(ds, batch_size=mob_param["batch_size"], shuffle=False,
                         num_workers=mob_param.get("num_workers", 0),
                         pin_memory=True)
@@ -323,17 +338,20 @@ def evaluate_mobilenet(class_to_idx, idx_to_class, num_classes):
     with torch.no_grad():
         for imgs, lbls in loader:
             preds_all.extend(model(imgs.to(DEVICE)).argmax(1).cpu().numpy())
-            y_test.extend([class_to_idx[ds.classes[l]] for l in lbls.numpy()])
+            for l in lbls.numpy():
+                cls_name = ds.classes[l]
+                if cls_name in model_class_to_idx:
+                    y_test.append(model_class_to_idx[cls_name])
 
     y_test = np.array(y_test)
-    preds = np.array(preds_all)
+    preds  = np.array(preds_all)
 
     present_labels = sorted(set(y_test.tolist()) | set(preds.tolist()))
-    present_names  = [idx_to_class[i] for i in present_labels]
+    present_names  = [model_idx_to_class[i] for i in present_labels]
     m = compute_metrics(y_test, preds, present_labels, present_names)
 
-    log.info(f"Macro F1 : {m['macro_f1']:.4f}")
-    log.info(f"Micro F1 : {m['micro_f1']:.4f}")
+    log.info(f"Macro F1    : {m['macro_f1']:.4f}")
+    log.info(f"Micro F1    : {m['micro_f1']:.4f}")
     log.info(f"Weighted F1 : {m['weighted_f1']:.4f}")
     log.info(f"\n{m['report']}")
 
@@ -347,8 +365,6 @@ def evaluate_mobilenet(class_to_idx, idx_to_class, num_classes):
     result = make_result_dict(m, present_names, m["per_cls_f1"])
     result["val_macro_f1"] = round(float(ckpt["val_f1"]), 4)
     return result
-
-
 
 # 5. YOLO
 def evaluate_yolo():

@@ -10,7 +10,7 @@ imgsz: 224
 save: true
 save_period: -1
 cache: false
-device: cpu
+device: null
 workers: 0
 project: models/yolo_runs
 name: yolov8s_cattle
@@ -106,4 +106,4 @@ auto_augment: false
 erasing: 0.0
 cfg: null
 tracker: botsort.yaml
-save_dir: /home/duser/Documents/DA5402/Assignment3/cattle_biometric_project/runs/classify/models/yolo_runs/yolov8s_cattle
+save_dir: /home/ojas/Documents/devesh/cattle-biometric-dvc/runs/classify/models/yolo_runs/yolov8s_cattle
