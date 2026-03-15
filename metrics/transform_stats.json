@@ -2,8 +2,8 @@
   "hog_feature_size": 6084,
   "sift_feature_size": 200,
   "sift_vocab_size": 200,
-  "train_samples": 968,
-  "val_samples": 148,
-  "test_samples": 110,
-  "augmented_train": 1936
+  "train_samples": 959,
+  "val_samples": 154,
+  "test_samples": 105,
+  "augmented_train": 1918
 }

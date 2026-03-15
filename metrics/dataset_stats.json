@@ -6,14 +6,14 @@
   "no_xml": [],
   "valid_classes": 19,
   "dropped_classes": [],
-  "train_samples": 823,
-  "val_samples": 148,
-  "test_samples": 110,
+  "train_samples": 811,
+  "val_samples": 154,
+  "test_samples": 105,
   "num_classes": 19,
-  "total_sessions": 483,
-  "train_sessions": 368,
-  "val_sessions": 66,
-  "test_sessions": 49,
+  "total_sessions": 480,
+  "train_sessions": 367,
+  "val_sessions": 65,
+  "test_sessions": 48,
   "oversample_stats": {
     "Gir Cross": {
       "original": 12,
@@ -36,13 +36,13 @@
       "total": 25
     },
     "Ongloe": {
-      "original": 7,
-      "generated": 18,
+      "original": 5,
+      "generated": 20,
       "total": 25
     },
     "Ongloe Cross": {
-      "original": 8,
-      "generated": 17,
+      "original": 7,
+      "generated": 18,
       "total": 25
     },
     "Rathi": {
@@ -67,25 +67,25 @@
     }
   },
   "final_train_distribution": {
-    "Brindavan": 203,
-    "Gir": 140,
+    "Brindavan": 202,
+    "Gir": 144,
     "Gir Cross": 25,
-    "HF": 49,
+    "HF": 47,
     "HF Cross": 27,
     "Haryana": 51,
     "Jersey Cross": 25,
-    "Kangeyam": 37,
+    "Kangeyam": 34,
     "Kangeyam Cross": 25,
-    "Kangreze": 73,
+    "Kangreze": 72,
     "Merithan Cross": 25,
     "Ongloe": 25,
     "Ongloe Cross": 25,
     "Rathi": 25,
-    "Red Sindhi": 63,
+    "Red Sindhi": 57,
     "Sahiwal": 75,
     "Sindhi Cross": 25,
     "Tharparkar": 25,
     "Vechur": 25
   },
-  "train_samples_after_os": 968
+  "train_samples_after_os": 959
 }
