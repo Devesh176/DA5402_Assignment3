@@ -90,7 +90,7 @@ unzip dvc_remote_storage.zip
 dvc remote modify myremote url “PATH_TO_UNZIPED_DIRECTORY”
 dvc pull
 ```
-
+Note: Kindly ignore the **"ERROR: failed to pull data from the cloud - Checkout failed for following targets"** as those folders and files will generated once we run the pipeline.
 
 
 ---
