@@ -1,3 +1,5 @@
+# Assisted by Claude AI
+
 import yaml, json, pickle, logging
 import numpy as np
 from pathlib import Path

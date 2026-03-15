@@ -1,3 +1,5 @@
+# Assisted by Claude AI
+
 import json, yaml
 import pickle
 import logging
